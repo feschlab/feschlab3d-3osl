@@ -55,6 +55,14 @@
   #allbtns button { flex: 1; background: rgba(255,255,255,.10); color: #e6ded2;
     border: 1px solid rgba(255,255,255,.18); border-radius: 7px; padding: 5px;
     font-size: 12px; cursor: pointer; }
+  #stage .replier { position: absolute; top: 6px; right: 8px; z-index: 1;
+    background: rgba(255,255,255,.10); color: #e6ded2; border: 1px solid rgba(255,255,255,.18);
+    border-radius: 7px; padding: 2px 8px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  #stage .replier:hover { background: rgba(255,255,255,.18); }
+  #stage > .replie { width: auto; min-width: 0; padding: 0; border: none; background: none; }
+  #stage > .replie > :not(.replier) { display: none; }
+  #stage > .replie > .replier { position: static; padding: 7px 12px; font-size: 13px;
+    background: rgba(20,18,16,.88); border-color: rgba(255,255,255,.22); border-radius: 10px; }
   #controls { display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
     padding: 9px 18px; background: rgba(20,18,16,.9); border-top: 1px solid rgba(0,0,0,.25); }
   #controls .grp { display: flex; align-items: center; gap: 8px; }
@@ -92,9 +100,43 @@
       <button id="hideAll">Tout masquer</button>
     </div>
     <div id="chainsWrap"></div>
+    <button type="button" class="replier" aria-expanded="true" title="Replier le panneau">Replier ▴</button>
   </div>
   <div id="loading">Chargement du modèle…</div>
 </div>
+<script>
+// Le panneau se replie (`_BOUTON_REPLIER`, github_publish_web.py) : au clic, et à l'ouverture
+// quand, ouvert, il passerait le milieu de la scène, où le modèle est cadré (un téléphone). La
+// règle suit le contenu qui arrive — les calques s'écrivent au chargement du modèle, et leurs
+// libellés élargissent un panneau sans largeur fixe — tant que personne n'a touché au panneau.
+(function () {
+  var bouton = document.querySelector('#stage .replier');
+  var panneau = bouton.parentElement;
+  function poser(replie) {
+    var texte = replie ? '☰ Calques' : 'Replier ▴';
+    panneau.classList.toggle('replie', replie);
+    bouton.setAttribute('aria-expanded', replie ? 'false' : 'true');
+    bouton.title = replie ? 'Déplier le panneau' : 'Replier le panneau';
+    // Le texte ne se réécrit que s'il change : réécrit, il serait un changement du contenu
+    // observé ci-dessous, qui relancerait la règle sans fin.
+    if (bouton.textContent !== texte) bouton.textContent = texte;
+  }
+  function regle() {
+    panneau.classList.remove('replie');            // la place qu'il prendrait, OUVERT
+    var scene = panneau.parentElement.getBoundingClientRect();
+    poser(panneau.getBoundingClientRect().left < scene.left + scene.width / 2);
+  }
+  var suivi = new MutationObserver(regle);
+  function lacher() { suivi.disconnect(); }
+  panneau.addEventListener('pointerdown', lacher);
+  panneau.addEventListener('keydown', lacher);
+  bouton.addEventListener('click', function () {
+    lacher(); poser(!panneau.classList.contains('replie'));
+  });
+  regle();
+  suivi.observe(panneau, { childList: true, subtree: true });
+})();
+</script>
 <div id="controls">
   <div class="grp"><input type="checkbox" id="rot" checked>
     <label for="rot">Autorotation</label></div>
@@ -134,7 +176,7 @@
   });
 })();
 </script>
-<script type="application/json" id="donnees">{"modele": "model.glb", "spec": {"chains": [{"key": "ion~A", "family": "ion", "chain": "A", "label": "A · ZN", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}, {"key": "ion~C", "family": "ion", "chain": "C", "label": "C · ZN", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}, {"key": "protein~A", "family": "protein", "chain": "A", "label": "A · Carboxypeptidase B2", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}, {"key": "protein~B", "family": "protein", "chain": "B", "label": "B · Carboxypeptidase inhibitor", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}, {"key": "protein~C", "family": "protein", "chain": "C", "label": "C · Carboxypeptidase B2", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}, {"key": "protein~D", "family": "protein", "chain": "D", "label": "D · Carboxypeptidase inhibitor", "esp_scale_kt": 20.531386565769736, "esp_min_kt": -437.41052422468846, "esp_max_kt": 201.74199122317205}], "reps": ["cartoon", "bs", "surf", "esp"]}}</script>
+<script type="application/json" id="donnees">{"modele": "model.glb", "spec": {"chains": [{"key": "ion~A", "family": "ion", "chain": "A", "label": "A · ZN", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}, {"key": "ion~C", "family": "ion", "chain": "C", "label": "C · ZN", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}, {"key": "protein~A", "family": "protein", "chain": "A", "label": "A · Carboxypeptidase B2", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}, {"key": "protein~B", "family": "protein", "chain": "B", "label": "B · Carboxypeptidase inhibitor", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}, {"key": "protein~C", "family": "protein", "chain": "C", "label": "C · Carboxypeptidase B2", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}, {"key": "protein~D", "family": "protein", "chain": "D", "label": "D · Carboxypeptidase inhibitor", "esp_scale_kt": 21.20303858776221, "esp_min_kt": -437.41052422468846, "esp_max_kt": 188.98509087947568}], "reps": ["cartoon", "bs", "surf", "esp"]}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -142,15 +184,15 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-function orienterSelonSesAxes(root) {
+function orienterSelonSesAxes(root, garder = () => true, coteDeLaCavite = null) {
   root.updateMatrixWorld(true);
   let total = 0;
-  root.traverse(o => { if (o.isMesh && o.geometry.attributes.position) total += o.geometry.attributes.position.count; });
+  root.traverse(o => { if (o.isMesh && garder(o) && o.geometry.attributes.position) total += o.geometry.attributes.position.count; });
   const pas = Math.max(1, Math.floor(total / 200000));
   const p = new THREE.Vector3(), m = new THREE.Vector3(), s = [0, 0, 0, 0, 0, 0];
   let n = 0;
   root.traverse(o => {
-    const pos = o.isMesh && o.geometry.attributes.position;
+    const pos = o.isMesh && garder(o) && o.geometry.attributes.position;
     if (!pos) return;
     for (let i = 0; i < pos.count; i += pas) {
       p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
@@ -178,6 +220,7 @@ function orienterSelonSesAxes(root) {
   D.elements[0] += trace; D.elements[4] += trace; D.elements[8] += trace;
   const court = puissance(D, new THREE.Vector3(0.3, 0.7, 1).normalize());
   signeFixe(court.sub(long.clone().multiplyScalar(court.dot(long))).normalize());
+  if (coteDeLaCavite && court.dot(coteDeLaCavite) < 0) court.negate();
   const moyen = new THREE.Vector3().crossVectors(long, court);      // X = Y × Z
   const base = new THREE.Matrix4().makeBasis(moyen, long, court);   // X→moyen, Y→long, Z→court
   root.quaternion.premultiply(new THREE.Quaternion().setFromRotationMatrix(base).invert());
@@ -203,6 +246,195 @@ function nomBrut(o, gltf) {
   if (!assoc || typeof assoc.nodes !== 'number') return null;
   const noeud = parser.json.nodes[assoc.nodes];
   return noeud && typeof noeud.name === 'string' ? noeud.name : null;
+}
+// Le GLSL de chaque genre : ses déclarations, la position du sommet (dans le repère de la vue),
+// et l'impact du rayon de vue (l'œil à l'origine, direction impDir) — impPoint, impNormale.
+// En ASCII seulement : c'est du source de shader.
+//  - sphère : le carré, perpendiculaire au regard, est posé DEVANT elle, à r de son centre ; la
+//    silhouette y tient dans un cercle de rayon r·√((d−r)/(d+r)) ≤ r ;
+//  - tige : la boîte ±r autour de l'axe, d'un bout à l'autre. Le cylindre d'axe c = B − A est à
+//    la distance r du rayon O + t·D quand k2·t² + 2·k1·t + k0 = 0 ; s = c·(P − A) situe
+//    l'impact le long de l'axe (0 en A, c·c en B) ; hors de [0, c·c], c'est le bout plat qui
+//    compte, s'il est touché à moins de r de l'axe.
+const IMPOSTEURS = {
+  spheres: {
+    sommet: `attribute vec2 coin;
+attribute float rayon;
+varying vec3 vCentre;
+varying float vRayon;`,
+    projection: `vCentre = ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz;
+vRayon = rayon * length( modelViewMatrix[ 0 ].xyz );
+vec3 impVersOeil = normalize( - vCentre );
+vec3 impHaut = abs( impVersOeil.y ) < 0.99 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 );
+vec3 impCote = normalize( cross( impHaut, impVersOeil ) );
+vec3 impDessus = cross( impVersOeil, impCote );
+vec4 mvPosition = vec4( vCentre + ( impVersOeil + impCote * coin.x + impDessus * coin.y ) * vRayon, 1.0 );
+gl_Position = projectionMatrix * mvPosition;`,
+    fragment: `varying vec3 vCentre;
+varying float vRayon;`,
+    impact: `float impB = dot( impDir, vCentre );
+float impDisc = impB * impB - dot( vCentre, vCentre ) + vRayon * vRayon;
+if ( impDisc < 0.0 ) discard;
+vec3 impPoint = impDir * ( impB - sqrt( impDisc ) );
+vec3 impNormale = ( impPoint - vCentre ) / vRayon;`,
+  },
+  batons: {
+    sommet: `attribute vec3 coin;
+attribute vec3 fin;
+attribute float rayon;
+varying vec3 vDebut;
+varying vec3 vFin;
+varying float vRayon;`,
+    projection: `vDebut = ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz;
+vFin = ( modelViewMatrix * vec4( fin, 1.0 ) ).xyz;
+vRayon = rayon * length( modelViewMatrix[ 0 ].xyz );
+float impLongueur = max( length( vFin - vDebut ), 1e-6 );
+vec3 impAxe = ( vFin - vDebut ) / impLongueur;
+vec3 impCote = cross( impAxe, normalize( - ( vDebut + vFin ) ) );
+impCote = length( impCote ) > 1e-4 ? normalize( impCote )
+  : normalize( cross( impAxe, abs( impAxe.x ) < 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) );
+vec3 impDessus = cross( impAxe, impCote );
+vec4 mvPosition = vec4( vDebut + impAxe * ( coin.z * impLongueur ) + ( impCote * coin.x + impDessus * coin.y ) * vRayon, 1.0 );
+gl_Position = projectionMatrix * mvPosition;`,
+    fragment: `varying vec3 vDebut;
+varying vec3 vFin;
+varying float vRayon;`,
+    impact: `vec3 impC = vFin - vDebut;
+vec3 impOA = - vDebut;
+float impCC = dot( impC, impC );
+float impCD = dot( impC, impDir );
+float impCO = dot( impC, impOA );
+float impK2 = impCC - impCD * impCD;
+float impK1 = impCC * dot( impOA, impDir ) - impCO * impCD;
+float impK0 = impCC * dot( impOA, impOA ) - impCO * impCO - vRayon * vRayon * impCC;
+float impH = impK1 * impK1 - impK2 * impK0;
+if ( impH < 0.0 ) discard;
+impH = sqrt( impH );
+float impT = ( - impK1 - impH ) / impK2;
+float impS = impCO + impT * impCD;
+vec3 impNormale;
+if ( impS > 0.0 && impS < impCC ) {
+  impNormale = ( impOA + impT * impDir - impC * ( impS / impCC ) ) / vRayon;
+} else {
+  impT = ( ( impS < 0.0 ? 0.0 : impCC ) - impCO ) / impCD;
+  if ( abs( impK1 + impK2 * impT ) >= impH ) discard;
+  impNormale = impC * sign( impS ) / sqrt( impCC );
+}
+vec3 impPoint = impDir * impT;`,
+  },
+};
+
+const CARRE = { coins: [-1, -1, 1, -1, 1, 1, -1, 1], taille: 2, indices: [0, 1, 2, 0, 2, 3] };
+const BOITE = {
+  coins: [-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0, -1, -1, 1, 1, -1, 1, -1, 1, 1, 1, 1, 1], taille: 3,
+  indices: [0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5, 0, 1, 5, 0, 5, 4,
+            2, 6, 7, 2, 7, 3, 0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6],
+};
+
+// Le métal et la rugosité de la matière glTF de la primitive `o` (1 et 1 quand elle ne les dit
+// pas, la règle de glTF), relus dans le JSON : le chargeur ne les garde pas sur un point ou
+// un trait.
+function matiereDeLaPrimitive(o, gltf) {
+  const parser = gltf && gltf.parser, json = parser && parser.json;
+  const lien = parser && parser.associations && parser.associations.get(o);
+  const maillage = lien && json && json.meshes && json.meshes[lien.meshes];
+  const primitive = maillage && maillage.primitives[lien.primitives];
+  const matiere = primitive && typeof primitive.material === 'number' && json.materials
+    ? json.materials[primitive.material] : null;
+  const pbr = (matiere && matiere.pbrMetallicRoughness) || {};
+  return { metalness: typeof pbr.metallicFactor === 'number' ? pbr.metallicFactor : 1,
+           roughness: typeof pbr.roughnessFactor === 'number' ? pbr.roughnessFactor : 1 };
+}
+
+function materiauDesImposteurs(genre, matiere) {
+  const s = IMPOSTEURS[genre];
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: matiere.metalness,
+                                             roughness: matiere.roughness });
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n' + s.sommet)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3( 0.0, 0.0, 1.0 );')
+      .replace('#include <project_vertex>', s.projection);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform mat4 projectionMatrix;\n' + s.fragment)
+      .replace('#include <clipping_planes_fragment>',
+        'vec3 impDir = normalize( - vViewPosition );\n' + s.impact
+        + '\nvec4 impClip = projectionMatrix * vec4( impPoint, 1.0 );'
+        + '\ngl_FragDepth = 0.5 * impClip.z / impClip.w + 0.5;'
+        + '\nvec3 vViewPosition = - impPoint;'
+        + '\n#include <clipping_planes_fragment>')
+      .replace('#include <normal_fragment_begin>',
+        'float faceDirection = 1.0;\nvec3 normal = normalize( impNormale );\nvec3 nonPerturbedNormal = normal;');
+  };
+  m.customProgramCacheKey = () => 'feschlab3d-imposteurs-' + genre;
+  return m;
+}
+
+// Les sommets d'un attribut du GLB, à plat (un attribut entrelacé est recopié).
+function aPlat(a) { return a.isInterleavedBufferAttribute ? a.clone() : a; }
+
+function geometrieDesImposteurs(source, genre) {
+  const g = new THREE.InstancedBufferGeometry();
+  const forme = genre === 'spheres' ? CARRE : BOITE;
+  g.setIndex(forme.indices);
+  g.setAttribute('coin', new THREE.Float32BufferAttribute(forme.coins, forme.taille));
+  const pos = aPlat(source.attributes.position), col = aPlat(source.attributes.color),
+    ray = aPlat(source.attributes._radius);
+  if (genre === 'spheres') {
+    g.setAttribute('position', new THREE.InstancedBufferAttribute(pos.array, 3));
+    g.setAttribute('color', new THREE.InstancedBufferAttribute(col.array, col.itemSize, col.normalized));
+    g.setAttribute('rayon', new THREE.InstancedBufferAttribute(ray.array, 1));
+    g.instanceCount = pos.count;
+  } else {
+    // Deux sommets par tige : chaque tableau devient une instance par PAIRE de sommets.
+    const bouts = new THREE.InstancedInterleavedBuffer(pos.array, 6, 1);
+    g.setAttribute('position', new THREE.InterleavedBufferAttribute(bouts, 3, 0));
+    g.setAttribute('fin', new THREE.InterleavedBufferAttribute(bouts, 3, 3));
+    g.setAttribute('color', new THREE.InterleavedBufferAttribute(
+      new THREE.InstancedInterleavedBuffer(col.array, 2 * col.itemSize, 1), col.itemSize, 0, col.normalized));
+    g.setAttribute('rayon', new THREE.InterleavedBufferAttribute(
+      new THREE.InstancedInterleavedBuffer(ray.array, 2, 1), 1, 0));
+    g.instanceCount = pos.count / 2;
+  }
+  // Les bornes du GLB (min/max de POSITION, tous les sommets), élargies du plus grand rayon.
+  let marge = 0;
+  for (let i = 0; i < ray.count; i++) marge = Math.max(marge, ray.getX(i));
+  if (!source.boundingBox) source.computeBoundingBox();
+  if (!source.boundingSphere) source.computeBoundingSphere();
+  g.boundingBox = source.boundingBox.clone().expandByScalar(marge);
+  g.boundingSphere = source.boundingSphere.clone();
+  g.boundingSphere.radius += marge;
+  return g;
+}
+
+// Chaque primitive marquée devient son imposteur, à la même place de la scène et sous la même
+// association du chargeur (`nomBrut` le range dans son calque comme le maillé). Rend le nombre
+// de primitives remplacées.
+function poserLesImposteurs(root, gltf) {
+  const marquees = [];
+  root.traverse(o => {
+    const marque = o.geometry && o.geometry.userData && o.geometry.userData.feschlab3d;
+    const genre = marque && marque.imposteurs;
+    if ((o.isPoints && genre === 'spheres') || (o.isLineSegments && genre === 'batons')) marquees.push([o, genre]);
+  });
+  const materiaux = {};
+  for (const [o, genre] of marquees) {
+    const matiere = matiereDeLaPrimitive(o, gltf);
+    const cle = genre + ':' + matiere.metalness + ':' + matiere.roughness;
+    materiaux[cle] = materiaux[cle] || materiauDesImposteurs(genre, matiere);
+    const m = new THREE.Mesh(geometrieDesImposteurs(o.geometry, genre), materiaux[cle]);
+    m.name = o.name;
+    m.userData = o.userData;
+    m.visible = o.visible;
+    m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+    const lien = gltf && gltf.parser && gltf.parser.associations && gltf.parser.associations.get(o);
+    if (lien) gltf.parser.associations.set(m, lien);
+    const parent = o.parent;
+    parent.remove(o);
+    parent.add(m);
+    o.geometry.dispose();
+  }
+  return marquees.length;
 }
 
 // L'adresse du modèle et son sidecar viennent du bloc de données : des DONNÉES, jamais du code.
@@ -468,6 +700,7 @@ loader.load(DONNEES.modele, (gltf) => {
   const root = gltf.scene;
   scene.add(root);
   lisserCeQuiNAPasDeNormales(root);
+  poserLesImposteurs(root, gltf);
   orienterSelonSesAxes(root);
   root.traverse(o => { if (o.isMesh) ranger(o, nomBrut(o, gltf)); });
   fit(root);
